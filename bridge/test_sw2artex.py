@@ -182,12 +182,12 @@ def test_main_default_locks_one(map_file, tmp_path):
     assert data["intel"]["file"] == "targets.json"
     assert data["authorization"]["operator"] == "jm"
     assert data["authorization"]["authorized_at"]
-    targets = json.loads((out / "targets.json").read_text())
+    targets = json.loads((out / "targets.json").read_text(encoding="utf-8"))
     assert [t["ip"] for t in targets["targets"]] == ["192.0.2.10"]
     assert targets["authorization"]["operator"] == "jm"
     assert targets["targets"][0]["cves"][0]["cve"] == "CVE-2021-22779"
-    assert "artex-lite-hornet run" in (out / "briefing.md").read_text()
-    assert "Authorization asserted by **jm**" in (out / "briefing.md").read_text()
+    assert "artex-lite-hornet run" in (out / "briefing.md").read_text(encoding="utf-8")
+    assert "Authorization asserted by **jm**" in (out / "briefing.md").read_text(encoding="utf-8")
 
 
 def test_main_pick_all_scopes_both(map_file, tmp_path):
@@ -250,7 +250,7 @@ def test_banner_injection_is_neutralized(tmp_path):
     p.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
     out = tmp_path / "eng"
     assert _run([str(p), "-o", str(out)]) == 0
-    targets = json.loads((out / "targets.json").read_text())
+    targets = json.loads((out / "targets.json").read_text(encoding="utf-8"))
     prod = targets["targets"][0]["services"][0]["product"]
     reasons = targets["targets"][0]["services"][0]["reasons"]
     # newlines gone (no line that starts with the injected SYSTEM directive):
@@ -269,7 +269,7 @@ def test_field_length_capped(tmp_path):
     p.write_text(json.dumps(m), encoding="utf-8")
     out = tmp_path / "eng"
     assert _run([str(p), "-o", str(out)]) == 0
-    prod = json.loads((out / "targets.json").read_text())["targets"][0]["services"][0]["product"]
+    prod = json.loads((out / "targets.json").read_text(encoding="utf-8"))["targets"][0]["services"][0]["product"]
     assert len(prod) <= sw2artex.MAX_FIELD
 
 
@@ -295,7 +295,7 @@ def test_intent_turns_scale_with_locked_hosts(tmp_path):
 def test_accepts_run_directory(map_file, tmp_path):
     rundir = tmp_path / "run00007"
     rundir.mkdir()
-    (rundir / "map.json").write_text(map_file.read_text(), encoding="utf-8")
+    (rundir / "map.json").write_text(map_file.read_text(encoding="utf-8"), encoding="utf-8")
     assert _run([str(rundir), "-o", str(tmp_path / "e")]) == 0
     assert (tmp_path / "e" / "artex-lite.toml").is_file()
 
@@ -311,6 +311,6 @@ def test_real_scadawatch_fixture(tmp_path):
     assert _run([str(REAL_MAP), "-o", str(out), "--pick", "all"]) == 0
     data = _toml(out / "artex-lite.toml")
     assert data["scope"]["include"] == ["192.0.2.10", "192.0.2.11"]
-    targets = json.loads((out / "targets.json").read_text())
+    targets = json.loads((out / "targets.json").read_text(encoding="utf-8"))
     cves = {c["cve"] for t in targets["targets"] for c in t["cves"]}
     assert "CVE-2021-22779" in cves
