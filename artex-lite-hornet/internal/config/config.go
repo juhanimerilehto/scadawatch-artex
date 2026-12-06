@@ -45,6 +45,21 @@ type Config struct {
 	Exec struct {
 		Allow []string `toml:"allow"`
 	} `toml:"exec"`
+	// Intel points at an optional scadawatch targets.json, exposed to the
+	// agent read-only through the scadawatch_evidence tool. Never a source of
+	// scope or findings: it carries unverified third-party leads only.
+	Intel struct {
+		File string `toml:"file"`
+	} `toml:"intel"`
+	// Authorization records who asserted they are permitted to test these
+	// targets. The tool cannot verify the claim; it is stamped into the frozen
+	// engagement and the run log for an audit trail.
+	Authorization struct {
+		Operator     string `toml:"operator"`
+		Ref          string `toml:"ref"`
+		AuthorizedAt string `toml:"authorized_at"`
+		Note         string `toml:"note"`
+	} `toml:"authorization"`
 
 	// Dir is the directory the file was loaded from.
 	Dir string `toml:"-"`
@@ -139,6 +154,19 @@ func (c *Config) ScopeSpec() scope.Spec {
 	}
 }
 
+// IntelPath is the absolute path of the scadawatch intel file, or "" when none
+// is configured. A relative path is resolved against the config directory.
+func (c *Config) IntelPath() string {
+	f := strings.TrimSpace(c.Intel.File)
+	if f == "" {
+		return ""
+	}
+	if filepath.IsAbs(f) {
+		return f
+	}
+	return filepath.Join(c.Dir, f)
+}
+
 // DataDir is where the workspace keeps its database and evidence files.
 func (c *Config) DataDir() string { return filepath.Join(c.Dir, ".artex-lite") }
 
@@ -185,6 +213,18 @@ requests_per_second = %d   # per target host; short bursts are allowed
 # (nmap, httpx, nuclei, ffuf, curl, ...). Shells, interpreters and
 # destructive tools stay blocked whatever is listed here.
 allow = []
+
+# [intel]
+# Optional scadawatch targets.json, exposed read-only via the
+# scadawatch_evidence tool. Leads only; never scope or findings.
+# file = "targets.json"
+
+# [authorization]
+# Who asserted permission to test these targets. Recorded for the audit
+# trail; artex cannot verify it. The sw2artex bridge fills this in.
+# operator = ""
+# ref = ""
+# authorized_at = ""
 `, name, mode, includeHint, DefaultTaskTokens, DefaultIntentTokens, DefaultContextTokens, DefaultIntentTurns, DefaultRequestsPerSecond)
 }
 

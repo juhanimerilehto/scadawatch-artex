@@ -152,12 +152,23 @@ func cmdRun(ctx context.Context, args []string, out io.Writer) error {
 	}
 	approver := newTerminalApprover(os.Stdin, out, broker)
 	fmt.Fprintf(out, "engagement %q, mode %s, scope: %s\n", cfg.Engagement.Name, gate.Mode(), strings.Join(cfg.Scope.Include, ", "))
+	if op := strings.TrimSpace(cfg.Authorization.Operator); op != "" {
+		line := fmt.Sprintf("authorization: asserted by %s", op)
+		if cfg.Authorization.Ref != "" {
+			line += fmt.Sprintf(" (ref %s)", cfg.Authorization.Ref)
+		}
+		if cfg.Authorization.AuthorizedAt != "" {
+			line += " at " + cfg.Authorization.AuthorizedAt
+		}
+		fmt.Fprintln(out, line)
+	}
 	fmt.Fprintln(out, "Ctrl+C pauses the run; run again to continue.")
 	res, err := engine.Run(ctx, engine.Config{
 		Engagement: ws.eng, Gate: gate, Blobs: ws.blobs,
 		Recorder:  recorder.New(ws.eng, gate, ws.blobs, recorder.Options{InsecureTLS: lab, Limiter: limiter}),
 		AllowExec: *allowShell, ExecAllow: cfg.Exec.Allow, Limiter: limiter,
-		WorkDir:  filepath.Join(cfg.DataDir(), "work"),
+		WorkDir:   filepath.Join(cfg.DataDir(), "work"),
+		IntelFile: cfg.IntelPath(),
 		Provider: provider, Model: cfg.LLM.Model, CacheSeparate: cfg.LLM.Provider == "" || cfg.LLM.Provider == "anthropic",
 		Approver: approver, Operator: approver, Browser: br,
 		Log:     out,
