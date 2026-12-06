@@ -10,6 +10,13 @@ artex-lite-hornet engagement.
   are declared once and frozen; everything it reports must quote evidence
   from a stored response.
 
+> ⚠️ **scadawatch is passive; this bridge is not.** The engagement it generates
+> actively contacts the target hosts. scadawatch priority is a *detection
+> signal, not authorization*. Run this only against systems you own or are
+> explicitly authorized to test — in Finland, connecting to someone else's
+> system without permission is an offence (rikoslaki 38:8) whatever your
+> intent. Read [SECURITY.md](SECURITY.md) before you pick a target.
+
 The bridge is `bridge/sw2artex.py` (stdlib-only Python). It reads a
 scadawatch `map.json`, lets an operator **pick and lock** the target(s), and
 writes an artex workspace:
@@ -138,8 +145,9 @@ detection signals, not authorization.
 ## Licence
 
 The bridge (`bridge/`, `fixtures/`, root docs) ships under the repository
-licence. Vendored code keeps its own: scadawatch is MIT, artex-lite-hornet
-is AGPL-3.0 - see PROVENANCE.md.
+licence: **AGPL-3.0** ([LICENSE](LICENSE)). The repository aggregates AGPL-3.0
+code, so the combined work is AGPL-3.0. Vendored code keeps its own: scadawatch
+is MIT, artex-lite-hornet is AGPL-3.0 - see [PROVENANCE.md](PROVENANCE.md).
 
 [scadawatch]: https://github.com/juhanimerilehto/scadawatch
 [ARTEX Lite Hornet]: https://github.com/juhanimerilehto/artex-lite-hornet
