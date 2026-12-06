@@ -8,6 +8,11 @@ from pathlib import Path
 
 import pytest
 
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
+
 sys.path.insert(0, str(Path(__file__).parent))
 import sw2artex  # noqa: E402
 
@@ -53,7 +58,6 @@ def map_file(tmp_path):
 
 
 def _toml(path):
-    import tomllib
     return tomllib.load(Path(path).open("rb"))
 
 
@@ -156,7 +160,6 @@ def test_toml_escapes_and_parses():
     auth = {"operator": "jm", "ref": "ENG-1", "authorized_at": "2026-12-06T12:00:00+00:00"}
     text = sw2artex.render_toml("test\nname", "engagement", goal, ["192.0.2.10"], [],
                                 "anthropic", "", "", "", 40, 1, "targets.json", auth)
-    import tomllib
     data = tomllib.loads(text)
     assert data["engagement"]["goal"] == goal
     assert data["engagement"]["name"] == "test\nname"
