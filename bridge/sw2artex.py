@@ -348,7 +348,10 @@ def main(argv=None) -> int:
         return 1
 
     run_id = meta.get("run_id", "NA")
-    name = args.name or f"scadawatch-run{run_id:05d}"
+    if isinstance(run_id, int):
+        name = args.name or f"scadawatch-run{run_id:05d}"
+    else:
+        name = args.name or f"scadawatch-run{run_id}"
     out_dir = Path(args.out)
     ev = [host_evidence(h) for h in hosts]
     goal = build_goal(meta, hosts)

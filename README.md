@@ -74,18 +74,24 @@ will refuse them), `--provider/--model/--base-url/--api-key-env` for the LLM,
 ## Verify the whole seam offline
 
 ```sh
-make test          # bridge unit tests (12)
+make test          # bridge unit tests (19)
 make artex         # build bin/artex-lite-hornet (needs Go >= 1.26.3)
 make fixture       # run scadawatch's offline pipeline -> fixtures/out/.../map.json
 make e2e           # bridge the fixture, then scope-check it with the real binary
 ```
 
-`make e2e` asserts all four gates with the real artex binary:
+`make e2e` asserts five gates with the real artex binary:
 
 1. engagement mode: every selected P1 IP is ALLOWed by `scope check`;
 2. lab mode refuses the same public IPs (the safety gate survives the bridge);
 3. an undeclared IP is DENied (frozen-set integrity);
-4. the generated TOML is accepted by artex's own config loader.
+4. the generated TOML is accepted by artex's own config loader;
+5. an exclude rule rendered by `--exclude` wins over include.
+
+Both vendored engines' own test suites also pass in this workspace:
+`cd scadawatch && ../.venv/bin/python -m pytest -q` (64 tests) and
+`cd artex-lite-hornet && go test ./...` (all packages, including the frozen
+engine run and the escape suite).
 
 ## Safety
 

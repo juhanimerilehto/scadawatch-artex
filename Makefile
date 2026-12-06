@@ -51,6 +51,11 @@ e2e: artex $(FIXMAP)
 		echo "FAIL: undeclared IP allowed"; exit 1; fi
 	@echo "    denied as expected"
 	@echo "-- gate 4: generated TOML loads in artex's own config parser (done above)"
+	@echo "-- gate 5: an excluded target is denied even though it is included"
+	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-excl --min-priority P1 --exclude 192.0.2.11 > /dev/null
+	@if $(BIN) scope check -config $(E2EOUT)/eng-excl/artex-lite.toml 192.0.2.11 2>/dev/null; then \
+		echo "FAIL: exclude did not win over include"; exit 1; fi
+	$(BIN) scope check -config $(E2EOUT)/eng-excl/artex-lite.toml 192.0.2.10
 	@echo "E2E: all gates passed"
 
 clean:

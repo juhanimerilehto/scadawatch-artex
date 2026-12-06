@@ -162,3 +162,88 @@ def test_real_scadawatch_fixture(tmp_path):
     assert data["scope"]["include"] == ["192.0.2.10", "192.0.2.11"]
     goal = data["engagement"]["goal"]
     assert "CVE-2021-22779" in goal and "Siemens S7" in goal
+
+
+# ---------------------------------------------------------------- hardening
+
+def _mini_map(hosts, meta=None):
+    return {"meta": meta or {"run_id": 3, "scope": "test", "generated": "x",
+                             "version": "0.3.1"}, "hosts": hosts}
+
+
+def test_empty_map_is_an_error(tmp_path):
+    p = tmp_path / "map.json"
+    p.write_text(json.dumps(_mini_map([])), encoding="utf-8")
+    assert sw2artex.main([str(p), "-o", str(tmp_path / "e")]) == 1
+
+
+def test_missing_meta_falls_back(tmp_path):
+    p = tmp_path / "map.json"
+    p.write_text(json.dumps({"hosts": [host("192.0.2.30", "P1", 1)]}), encoding="utf-8")
+    assert sw2artex.main([str(p), "-o", str(tmp_path / "e")]) == 0
+    import tomllib
+    data = tomllib.load((tmp_path / "e" / "artex-lite.toml").open("rb"))
+    assert data["engagement"]["name"] == "scadawatch-runNA"
+    assert "run ?" in data["engagement"]["goal"]
+
+
+def test_exclude_and_llm_fields_render(map_file, tmp_path):
+    out = tmp_path / "eng"
+    rc = sw2artex.main([str(map_file), "-o", str(out), "--min-priority", "P1",
+                        "--exclude", "203.0.113.0/24", "--exclude", "10.0.0.0/8",
+                        "--provider", "openai", "--model", "gpt-test",
+                        "--base-url", "http://localhost:11434",
+                        "--api-key-env", "MY_KEY"])
+    assert rc == 0
+    import tomllib
+    data = tomllib.load((out / "artex-lite.toml").open("rb"))
+    assert data["scope"]["exclude"] == ["203.0.113.0/24", "10.0.0.0/8"]
+    assert data["llm"] == {"provider": "openai", "model": "gpt-test",
+                           "base_url": "http://localhost:11434", "api_key_env": "MY_KEY"}
+
+
+def test_unicode_and_control_chars_survive(tmp_path):
+    m = _mini_map([host("192.0.2.40", "P1", 1)])
+    m["hosts"][0]["services"][0]["product"] = "Särkilaitteet \u00e5 \u2013 ok"
+    m["hosts"][0]["services"][0]["reasons"] = "tab\there \u00e5 unicode \" quote"
+    p = tmp_path / "map.json"
+    p.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    out = tmp_path / "eng"
+    assert sw2artex.main([str(p), "-o", str(out)]) == 0
+    import tomllib
+    data = tomllib.load((out / "artex-lite.toml").open("rb"))
+    goal = data["engagement"]["goal"]
+    assert "Särkilaitteet å – ok" in goal
+    assert 'tab\there å unicode " quote' in goal
+
+
+def test_cves_dedupe_across_services(tmp_path):
+    h = host("192.0.2.50", "P1", 1)
+    svc2 = json.loads(json.dumps(h["services"][0]))
+    h["services"].append(svc2)  # same CVE on two services
+    p = tmp_path / "map.json"
+    p.write_text(json.dumps(_mini_map([h])), encoding="utf-8")
+    out = tmp_path / "eng"
+    assert sw2artex.main([str(p), "-o", str(out)]) == 0
+    goal = sw2artex.build_goal({"run_id": 3}, [h])
+    assert goal.count("CVE-2021-22779 - CVSS") == 1
+
+
+def test_intent_turns_scale_with_max_hosts(tmp_path):
+    m = _mini_map([host(f"192.0.2.{i}", "P1", 1) for i in range(60, 70)])
+    p = tmp_path / "map.json"
+    p.write_text(json.dumps(m), encoding="utf-8")
+    out = tmp_path / "eng"
+    assert sw2artex.main([str(p), "-o", str(out), "--max-hosts", "10"]) == 0
+    import tomllib
+    data = tomllib.load((out / "artex-lite.toml").open("rb"))
+    assert data["budget"]["intent_turns"] == 80
+    assert len(data["scope"]["include"]) == 10
+
+
+def test_accepts_run_directory(map_file, tmp_path):
+    rundir = tmp_path / "run00007"
+    rundir.mkdir()
+    (rundir / "map.json").write_text(map_file.read_text(), encoding="utf-8")
+    assert sw2artex.main([str(rundir), "-o", str(tmp_path / "e"), "--min-priority", "P1"]) == 0
+    assert (tmp_path / "e" / "artex-lite.toml").is_file()
