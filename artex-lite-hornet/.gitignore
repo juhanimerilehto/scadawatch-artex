@@ -1,0 +1,7 @@
+/dist/
+/artex-lite-hornet
+/artex-lite-hornet.exe
+.artex-lite/
+*.db
+*.db-wal
+*.db-shm

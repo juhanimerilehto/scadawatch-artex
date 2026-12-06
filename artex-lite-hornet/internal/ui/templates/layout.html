@@ -1,0 +1,28 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · ARTEX Lite</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">ARTEX Lite</a>
+  <nav>
+    <a href="/" {{if eq .Nav "overview"}}aria-current="page"{{end}}>Overview</a>
+    <a href="/graph" {{if eq .Nav "graph"}}aria-current="page"{{end}}>Graph</a>
+    <a href="/audit" {{if eq .Nav "audit"}}aria-current="page"{{end}}>Audit</a>
+  </nav>
+  <span class="mode">{{if .ReadOnly}}read-only{{else}}live{{end}}</span>
+</header>
+<main>
+{{end}}
+
+{{define "foot"}}
+</main>
+<footer>artex-lite-hornet {{.Version}} · authorized testing only</footer>
+</body>
+</html>
+{{end}}

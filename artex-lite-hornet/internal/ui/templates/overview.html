@@ -1,0 +1,98 @@
+{{define "overview.html"}}{{template "head" .}}
+{{with .Data}}
+<section class="summary">
+  <h1>{{.Info.Name}}</h1>
+  <p class="goal">{{.Info.Goal}}</p>
+  <dl>
+    <div><dt>Mode</dt><dd>{{.Info.Mode}}</dd></div>
+    <div><dt>State</dt><dd class="state state-{{.Info.State}}">{{.Info.State}}</dd></div>
+    <div><dt>Findings</dt><dd>{{len .Findings}}</dd></div>
+    <div><dt>Tool calls</dt><dd>{{.Calls}}</dd></div>
+    <div><dt>LLM tokens</dt><dd>{{.Tokens}}</dd></div>
+    {{with .Planner}}{{if .Calls}}<div><dt>Planner</dt><dd>{{.Calls}} calls · {{k .InputTokens}} in ({{k .CacheRead}} cached) / {{k .OutputTokens}} out</dd></div>{{end}}{{end}}
+  </dl>
+</section>
+
+{{if .Pending}}
+<section class="pending" aria-live="polite">
+  <h2>Waiting for you</h2>
+  {{range .Pending}}
+  <form class="request" method="post" action="/requests/{{.ID}}">
+    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+    {{if eq .Kind "handoff"}}
+      <p><strong>Worker #{{.NodeID}} asks you to act in the browser window:</strong></p>
+      <p class="ask">{{.Summary}}</p>
+      <div class="buttons">
+        <button name="answer" value="done" class="primary">Done, continue</button>
+        <button name="answer" value="skip">Skip</button>
+      </div>
+    {{else if eq .Tool "plan"}}
+      <p><strong>The planner wants to start with this plan:</strong></p>
+      <ul class="plan">{{range .Lines}}{{with trim .}}<li>{{.}}</li>{{end}}{{end}}</ul>
+      <div class="buttons">
+        <button name="answer" value="yes" class="primary">Approve plan</button>
+        <button name="answer" value="no">Reject</button>
+      </div>
+    {{else}}
+      <p><strong>Worker #{{.NodeID}}</strong> wants to <code>{{.Summary}}</code></p>
+      <p class="hint">{{.Tool}} · {{if eq .Class "exec"}}runs a program on this machine{{else}}may change target state{{end}}</p>
+      <div class="buttons">
+        <button name="answer" value="yes" class="primary">Allow once</button>
+        <button name="answer" value="always">Always for {{.Key}}</button>
+        <button name="answer" value="no">Deny</button>
+      </div>
+    {{end}}
+  </form>
+  {{end}}
+</section>
+{{end}}
+
+<div class="cols">
+<section>
+  <h2>Findings</h2>
+  {{if .Findings}}
+  <table>
+    <thead><tr><th>Severity</th><th>Title</th><th>Status</th></tr></thead>
+    <tbody>
+    {{range .Findings}}
+      <tr><td><span class="sev {{sevClass .Severity}}">{{.Severity}}</span></td>
+          <td><a href="/findings/{{.ID}}">{{.Title}}</a></td><td>{{.Status}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}<p class="empty">No verified findings yet.</p>{{end}}
+
+  <h2>Intents</h2>
+  {{if .Intents}}
+  <ol class="intents">
+    {{range .Intents}}
+    <li id="intent-{{.ID}}"><span class="state state-{{.State}}">{{.State}}</span> <strong>#{{.ID}}</strong> {{.Title}}
+      {{with .Usage}}{{if .Calls}}<span class="tokens">{{.Calls}} calls · {{k .InputTokens}} in ({{k .CacheRead}} cached) / {{k .OutputTokens}} out</span>{{end}}{{end}}
+      {{if .Reason}}<p class="result blocked-reason">{{.Reason}}</p>{{end}}
+      {{if .Result}}<p class="result">{{.Result}}</p>{{end}}</li>
+    {{end}}
+  </ol>
+  {{else}}<p class="empty">The planner has not queued anything yet.</p>{{end}}
+</section>
+
+<section>
+  <h2>Recent tool calls</h2>
+  {{if .Recent}}
+  <ul class="calls">
+    {{range .Recent}}
+    <li class="decision-{{.Decision}}"><span class="time">{{since .StartedAt}}</span> <code>{{.Tool}}</code>
+      <span class="by">{{.Decision}} · {{.DecidedBy}}</span><br><span class="reason">{{.Reason}}</span></li>
+    {{end}}
+  </ul>
+  <p><a href="/audit">Full audit log</a></p>
+  {{else}}<p class="empty">No tool calls yet.</p>{{end}}
+
+  {{if .Live}}
+  <h2>Run log</h2>
+  <pre class="log">{{range .Log}}{{.}}
+{{end}}</pre>
+  {{end}}
+</section>
+</div>
+{{end}}
+{{template "foot" .}}{{end}}

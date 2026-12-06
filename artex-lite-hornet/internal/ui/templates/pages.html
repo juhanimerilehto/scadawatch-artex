@@ -1,0 +1,81 @@
+{{define "graph.html"}}{{template "head" .}}
+<h1>Exploration graph</h1>
+<p class="hint">Goal, the intents the planner queued, and what each intent yielded. Findings link to their evidence.</p>
+{{with .Data}}
+{{if .Empty}}<p class="empty">Nothing to draw yet.</p>{{else}}
+<div class="graph">
+<svg viewBox="0 0 {{.Width}} {{.Height}}" width="{{.Width}}" height="{{.Height}}" role="img" aria-label="Exploration graph">
+  {{range .Lines}}<line x1="{{.X1}}" y1="{{.Y1}}" x2="{{.X2}}" y2="{{.Y2}}" class="edge"/>{{end}}
+  {{range .Boxes}}
+  {{if .Href}}<a href="{{.Href}}">{{end}}
+  <g class="node {{.Class}}">
+    <rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="6"/>
+    <text x="{{.X}}" y="{{.Y}}" dx="10" dy="17" class="label">{{.Label}}</text>
+    <text x="{{.X}}" y="{{.Y}}" dx="10" dy="32" class="sub">{{.Sub}}</text>
+  </g>
+  {{if .Href}}</a>{{end}}
+  {{end}}
+</svg>
+</div>
+{{end}}
+{{end}}
+{{template "foot" .}}{{end}}
+
+{{define "finding.html"}}{{template "head" .}}
+{{with .Data}}
+<p><a href="/">← Overview</a></p>
+<h1>{{.Finding.Title}}</h1>
+<p><span class="sev {{sevClass .Finding.Severity}}">{{.Finding.Severity}}</span> · {{.Finding.Status}} · reported {{date .Finding.CreatedAt}}</p>
+<div class="description">{{range split .Finding.Description}}<p>{{.}}</p>{{end}}</div>
+<h2>Evidence</h2>
+{{range .Evidence}}
+<article class="evidence">
+  <h3><a href="/exchanges/{{.Exchange.ID}}">Exchange {{.Exchange.ID}}</a> · {{.Exchange.Source}} · {{.Exchange.Method}} {{.Exchange.URL}} → {{.Exchange.Status}}</h3>
+  <ul class="quotes">{{range .Quotes}}<li><code>{{.}}</code></li>{{end}}</ul>
+  <pre>{{mark .Excerpt .Quotes}}</pre>
+</article>
+{{else}}<p class="empty">No evidence bound.</p>{{end}}
+{{end}}
+{{template "foot" .}}{{end}}
+
+{{define "exchange.html"}}{{template "head" .}}
+{{with .Data}}
+<p><a href="/">← Overview</a></p>
+<h1>Exchange {{.X.ID}}</h1>
+<dl class="meta">
+  <div><dt>Source</dt><dd>{{.X.Source}}</dd></div>
+  <div><dt>Request</dt><dd><code>{{.X.Method}} {{.X.URL}}</code></dd></div>
+  <div><dt>Status</dt><dd>{{.X.Status}}</dd></div>
+  <div><dt>When</dt><dd>{{date .X.StartedAt}} · {{.X.Duration}}</dd></div>
+  {{if .X.NodeID}}<div><dt>Intent</dt><dd><a href="/#intent-{{.X.NodeID}}">#{{.X.NodeID}}</a></dd></div>{{end}}
+</dl>
+{{if .X.ReqHeaders}}
+<h2>Request headers</h2>
+<pre>{{range $k, $vs := .X.ReqHeaders}}{{range $vs}}{{$k}}: {{.}}
+{{end}}{{end}}</pre>
+{{end}}
+{{if or .ReqBody.Text .ReqBody.Binary}}
+<h2>Request body</h2>
+{{if .ReqBody.Binary}}<p class="empty">Binary, {{.ReqBody.Binary}} bytes.</p>{{else}}<pre>{{.ReqBody.Text}}</pre>{{end}}
+{{end}}
+<h2>{{if eq .X.Source "exec"}}Output{{else}}Response{{end}}</h2>
+{{if .Response.Binary}}<p class="empty">Binary, {{.Response.Binary}} bytes.</p>{{else}}<pre>{{.Response.Text}}</pre>{{end}}
+{{if .Response.More}}<p class="hint">{{.Response.More}} more bytes not shown.</p>{{end}}
+{{end}}
+{{template "foot" .}}{{end}}
+
+{{define "audit.html"}}{{template "head" .}}
+{{with .Data}}
+<h1>Audit log</h1>
+<p>Hash chain: <strong class="{{if eq .Chain "intact"}}ok{{else}}bad{{end}}">{{.Chain}}</strong> · tool calls: {{len .Calls}}, newest first.</p>
+<table class="audit">
+  <thead><tr><th>#</th><th>Time</th><th>Tool</th><th>Decision</th><th>By</th><th>Reason</th><th>Input</th></tr></thead>
+  <tbody>
+  {{range .Calls}}
+  <tr class="decision-{{.Decision}}"><td>{{.ID}}</td><td>{{since .StartedAt}}</td><td><code>{{.Tool}}</code></td>
+      <td>{{.Decision}}</td><td>{{.DecidedBy}}</td><td>{{.Reason}}</td><td><code class="input">{{printf "%s" .Input}}</code></td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{template "foot" .}}{{end}}

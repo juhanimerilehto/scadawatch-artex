@@ -1,0 +1,66 @@
+:root {
+  --bg: #f7f7f5; --panel: #fff; --ink: #1d1d1b; --quiet: #6b6b66; --line: #deded8;
+  --accent: #1f5fbf; --good: #1e7a3c; --warn: #a86400; --bad: #b3261e;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --quiet: #a3a29b; --line: #33332f; --accent: #7aa7ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+header { display: flex; gap: 24px; align-items: center; padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+nav { display: flex; gap: 16px; flex: 1; }
+nav a { color: var(--quiet); text-decoration: none; padding: 4px 0; }
+nav a[aria-current] { color: var(--ink); border-bottom: 2px solid var(--accent); }
+.mode { font-size: 12px; color: var(--quiet); text-transform: uppercase; letter-spacing: .05em; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 48px; }
+footer { text-align: center; color: var(--quiet); font-size: 12px; padding: 16px; }
+h1 { font-size: 22px; margin: 4px 0 8px; } h2 { font-size: 16px; margin: 24px 0 8px; } h3 { font-size: 14px; margin: 0 0 6px; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow: auto; max-height: 60vh; white-space: pre-wrap; word-break: break-word; }
+mark { background: #ffe58a; color: #1d1d1b; padding: 0 1px; }
+.summary dl { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 8px 0 0; }
+.summary dt { font-size: 12px; color: var(--quiet); } .summary dd { margin: 0; font-weight: 600; }
+.goal { color: var(--quiet); margin: 0; }
+.cols { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; background: var(--panel); }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.empty, .hint { color: var(--quiet); }
+.sev { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; color: #fff; }
+.sev-critical { background: #7a0f0a; } .sev-high { background: var(--bad); } .sev-medium { background: var(--warn); }
+.sev-low { background: #5a6b2b; } .sev-info { background: #6b6b66; }
+.state { font-size: 12px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); }
+.state-done, .state-running { color: var(--good); } .state-blocked, .state-exhausted { color: var(--warn); } .state-paused { color: var(--quiet); }
+.intents { padding-left: 0; list-style: none; } .intents li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.result { margin: 4px 0 0; color: var(--quiet); }
+.calls { list-style: none; padding: 0; } .calls li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.calls .time, .calls .by, .calls .reason { color: var(--quiet); }
+.calls .decision-deny code, tr.decision-deny td:nth-child(4) { color: var(--bad); font-weight: 600; }
+.log { max-height: 320px; font-size: 12px; }
+.pending { background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 4px 16px 12px; margin: 16px 0; }
+.request { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.request:first-of-type { border-top: 0; }
+.ask { font-size: 16px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+.meta div { display: contents; } .meta dt { color: var(--quiet); } .meta dd { margin: 0; }
+.evidence { margin-bottom: 20px; }
+.ok { color: var(--good); } .bad { color: var(--bad); }
+.audit .input { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.graph { overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.graph .edge { stroke: var(--line); stroke-width: 1.5; }
+.graph rect { fill: var(--bg); stroke: var(--line); }
+.graph .label { fill: var(--ink); font-size: 12px; } .graph .sub { fill: var(--quiet); font-size: 11px; }
+.graph .goal rect { stroke: var(--accent); stroke-width: 2; }
+.graph .intent.done rect { stroke: var(--good); } .graph .intent.blocked rect, .graph .intent.exhausted rect { stroke: var(--warn); }
+.graph .finding rect { fill: #fdecea; stroke: var(--bad); stroke-width: 2; }
+@media (prefers-color-scheme: dark) { .graph .finding rect { fill: #3a1d1b; } }
+.graph a:hover rect { stroke-width: 3; }
+.blocked-reason { color: var(--warn); font-weight: 600; }
+.tokens { color: var(--muted, #777); font-size: .85em; margin-left: .5em; font-variant-numeric: tabular-nums; }

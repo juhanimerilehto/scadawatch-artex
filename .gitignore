@@ -1,0 +1,6 @@
+bin/
+fixtures/out/
+.venv/
+__pycache__/
+*.pyc
+artex-engagement/
