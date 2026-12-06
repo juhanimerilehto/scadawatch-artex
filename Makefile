@@ -37,12 +37,13 @@ $(FIXMAP): $(PY) fixtures/make_scadawatch_fixture.py
 fixture: $(FIXMAP)
 
 e2e: artex $(FIXMAP)
+	@rm -rf $(E2EOUT)
 	@mkdir -p $(E2EOUT)
-	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-p1 --min-priority P1
-	@echo "-- gate 1: engagement mode allows the P1 targets"
+	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-p1 --min-priority P1 --pick all --operator ci --ref E2E-1
+	@echo "-- gate 1: engagement mode allows the locked P1 targets"
 	$(BIN) scope check -config $(E2EOUT)/eng-p1/artex-lite.toml 192.0.2.10 192.0.2.11
 	@echo "-- gate 2: lab mode refuses public scadawatch addresses"
-	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-lab --min-priority P1 --mode lab > /dev/null
+	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-lab --min-priority P1 --pick all --mode lab > /dev/null
 	@if $(BIN) scope check -config $(E2EOUT)/eng-lab/artex-lite.toml 192.0.2.10 2>/dev/null; then \
 		echo "FAIL: lab mode accepted a public address"; exit 1; fi
 	@echo "    refused as expected"
@@ -52,10 +53,20 @@ e2e: artex $(FIXMAP)
 	@echo "    denied as expected"
 	@echo "-- gate 4: generated TOML loads in artex's own config parser (done above)"
 	@echo "-- gate 5: an excluded target is denied even though it is included"
-	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-excl --min-priority P1 --exclude 192.0.2.11 > /dev/null
+	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-excl --min-priority P1 --pick all --exclude 192.0.2.11 > /dev/null
 	@if $(BIN) scope check -config $(E2EOUT)/eng-excl/artex-lite.toml 192.0.2.11 2>/dev/null; then \
 		echo "FAIL: exclude did not win over include"; exit 1; fi
 	$(BIN) scope check -config $(E2EOUT)/eng-excl/artex-lite.toml 192.0.2.10
+	@echo "-- gate 6: default locks exactly the single highest-priority host"
+	$(PY) bridge/sw2artex.py $(FIXMAP) -o $(E2EOUT)/eng-one > /dev/null
+	$(BIN) scope check -config $(E2EOUT)/eng-one/artex-lite.toml 192.0.2.10
+	@if $(BIN) scope check -config $(E2EOUT)/eng-one/artex-lite.toml 192.0.2.11 2>/dev/null; then \
+		echo "FAIL: default locked more than the top host"; exit 1; fi
+	@echo "    only the top host is in scope, as expected"
+	@echo "-- gate 7: the engagement carries the intel pointer and the authorization attestation"
+	@grep -q '^\[intel\]' $(E2EOUT)/eng-p1/artex-lite.toml || { echo "FAIL: no [intel] section"; exit 1; }
+	@grep -q 'operator = "ci"' $(E2EOUT)/eng-p1/artex-lite.toml || { echo "FAIL: no authorization operator"; exit 1; }
+	@echo "    [intel] and [authorization] present"
 	@echo "E2E: all gates passed"
 
 clean:

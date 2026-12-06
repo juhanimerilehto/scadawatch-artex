@@ -59,6 +59,7 @@ type Config struct {
 	ExecAllow []string           // programs added to the built-in allow list
 	WorkDir   string             // working directory for commands
 	Limiter   *ratelimit.PerHost // per-host pacing for the command proxy
+	IntelFile string             // scadawatch targets.json (read-only tool); "" disables it
 
 	Include, Exclude []string // shown to the agents
 	TaskTokens       int      // stop when this many tokens are spent (0: no limit)
@@ -352,6 +353,9 @@ func (r *run) workIntent(ctx context.Context, id int64, token string) error {
 	}
 	if r.Gate.Mode() == scope.ModeLab || r.AllowExec {
 		tools = append(tools, r.execTool(ctx, id))
+	}
+	if strings.TrimSpace(r.IntelFile) != "" {
+		tools = append(tools, r.scadawatchEvidenceTool(id))
 	}
 	scopeText := fmt.Sprintf("## Scope\nMode: %s\nInclude: %s\nExclude: %s\n\n## Frozen set\nOnly hosts and addresses pinned at start can be contacted. Do not plan or request anything else.\n%s",
 		r.Gate.Mode(), list(r.Include), list(r.Exclude), r.Gate.FrozenSummary())
