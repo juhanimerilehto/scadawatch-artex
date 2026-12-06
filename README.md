@@ -64,6 +64,9 @@ bin/                   built artex-lite-hornet binary (make artex, gitignored)
 fixtures/out/          generated fixture data (gitignored)
 ```
 
+A step-by-step operator walkthrough with a pipeline diagram is in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+
 ## Pipeline
 
 ```
