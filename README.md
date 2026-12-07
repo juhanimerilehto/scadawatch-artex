@@ -62,8 +62,8 @@ disruption, no brute force.
 ## Layout
 
 ```
-scadawatch/            vendored source (private repo, see PROVENANCE.md)
-artex-lite-hornet/     vendored source (private repo, see PROVENANCE.md)
+scadawatch/            vendored scadawatch 0.3.1, unmodified (see PROVENANCE.md)
+artex-lite-hornet/     vendored artex-lite-hornet v0.1.0 + the bridge's intel/authorization patch (see PROVENANCE.md)
 bridge/sw2artex.py     the converter
 bridge/test_sw2artex.py  unit tests (pytest)
 fixtures/make_scadawatch_fixture.py  offline map.json generator (scadawatch's own test pipeline)

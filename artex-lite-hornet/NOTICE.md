@@ -34,7 +34,7 @@ in agreement.
   GitHub treats the owner and repository names as case-insensitive;
   `BaaRai/ARTEX` is the form that repository uses in its own README.
 - **Direct base of this tree.** ARTEX Lite by
-  [juhanimerilehto](https://github.com/juhanimerilehto/agentic-cyber-framework-lite),
+  [juhanimerilehto](https://github.com/juhanimerilehto/artex-lite),
   commit `9fa505ebf7fa0d1fac48fee86f555a2b76c9ec7d` (short `9fa505e`),
   AGPL-3.0. Hornet is that tree with the per-dial scope gate replaced.
 - **Agent runtime.** [Norma](https://github.com/BaaRai/Norma), Apache License
