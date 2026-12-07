@@ -11,6 +11,17 @@ of this bridge. The two engines it integrates are versioned in their own trees
 
 ## [Unreleased]
 
+### Fixed
+- `PROVENANCE.md` and the README layout described both engines as private
+  repositories; they are public. `PROVENANCE.md` now lists the local
+  modifications made to the vendored artex-lite-hornet (the `[intel]` /
+  `[authorization]` config, the `scadawatch_evidence` tool and the run-banner
+  attestation), as AGPL-3.0 section 5(a) requires.
+- Vendored artex-lite-hornet documentation refreshed to upstream `9cb89e1`
+  (v0.1.0 plus a docs-only commit; no code changed between the two pins), which
+  replaces the links to the old repository name `agentic-cyber-framework-lite`.
+- Bridge test count in this changelog corrected from 24 to 25.
+
 The bridge (`bridge/sw2artex.py`, stdlib-only, Python 3.10+) that turns a
 scadawatch `map.json` into a scoped, frozen artex-lite-hornet engagement.
 
@@ -29,7 +40,7 @@ scadawatch `map.json` into a scoped, frozen artex-lite-hornet engagement.
 - `--mode engagement` (default; lab mode refuses the public scadawatch hosts),
   `--exclude`, `--requests-per-second` (default 1, ICS devices are fragile),
   `--dry-run`, and LLM provider flags.
-- `make test` (24 bridge unit tests) and `make e2e` (seven scope/authorization
+- `make test` (25 bridge unit tests) and `make e2e` (seven scope/authorization
   gates asserted against the real artex binary over an offline fixture).
 - Vendored, pinned copies of scadawatch (MIT) and artex-lite-hornet (AGPL-3.0);
   see [PROVENANCE.md](PROVENANCE.md).

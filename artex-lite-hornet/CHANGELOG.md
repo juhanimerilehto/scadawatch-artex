@@ -5,11 +5,10 @@ All notable changes to ARTEX Lite Hornet are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and version numbers, when they exist, follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-No release has been tagged. The `## [Unreleased]` section is the whole
-history of this variant. Draft notes for a possible future v0.1.0 live in
-[RELEASE_NOTES.md](RELEASE_NOTES.md) and are not a release.
+The first tagged release is v0.1.0. Its notes are in
+[RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [Unreleased]
+## v0.1.0 - 2026-12-06
 
 This tree is ARTEX Lite at `9fa505ebf7fa0d1fac48fee86f555a2b76c9ec7d`, with
 the per-dial scope gate replaced by a frozen set. Authorized lab and

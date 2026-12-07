@@ -5,13 +5,43 @@ A planner queues intents, a worker carries each one out with recorded HTTP, a
 real browser, and allow-listed commands, and a finding is kept only when the
 stored response contains the evidence quoted for it.
 
-It is the full [ARTEX Lite](https://github.com/juhanimerilehto/agentic-cyber-framework-lite)
+It is the full [ARTEX Lite](https://github.com/juhanimerilehto/artex-lite)
 engine (commit `9fa505e`) with one change to the scope boundary: targets are
 declared and resolved **once**, then frozen. After that, in-set dials do not
 look up DNS again, and a host that was never declared stays unreachable.
 
 > Use it only on systems you own or are explicitly authorized to test, and
 > prefer a lab. See [SECURITY.md](SECURITY.md) and [NOTICE.md](NOTICE.md).
+
+## Architecture
+
+The operator approves the first plan and every state-changing request. Inside the
+one process, a planner queues intents and a worker runs each one through the
+**guard** (command policy, approvals, audit) and the **tools**. Every outbound
+connection then passes the **frozen scope gate** — resolved once at `Freeze`,
+pinned, deny-by-default, no per-dial DNS — before it can reach a declared target.
+Everything is written to one SQLite workspace with a hash-chained audit log.
+
+```mermaid
+flowchart TD
+    OP(["Operator — approves plan &amp; state-changing requests"])
+    OP -. approves .-> PL
+    subgraph PROC["one process · one SQLite workspace"]
+        direction TB
+        PL["Planner<br/>queues intents"]
+        WK["Worker<br/>one intent per lease"]
+        GD["Guard<br/>policy · approvals · audit"]
+        TL["Tools<br/>HTTP · browser · commands"]
+        PL -- intents --> WK
+        WK -- tool calls --> GD
+        GD --> TL
+    end
+    TL --> SG{{"Frozen scope gate · Freeze()<br/>deny-by-default · pinned · no re-resolution"}}
+    SG -- approved dial --> TG[("Target<br/>declared &amp; frozen hosts only")]
+    WK -. findings .-> DB[("SQLite workspace<br/>findings · hash-chained audit")]
+    GD -. every call .-> DB
+    DB --> OUT["Report / local UI<br/>127.0.0.1"]
+```
 
 ## Technical card
 
@@ -25,7 +55,7 @@ look up DNS again, and a host that was never declared stays unreachable.
 | Runtime | [Norma](https://github.com/BaaRai/Norma) `v0.4.13` (Apache-2.0), imported as `github.com/Autumn-27/norma` |
 | Scope | Frozen set: `Freeze` once at start, then membership. No per-dial DNS re-resolution |
 | License | GNU Affero General Public License v3.0. See [LICENSE](LICENSE) |
-| Status | Pre-1.0. No version is tagged. First live lab run: 4 December 2026 |
+| Status | v0.1.0 (beta). First live lab run: 4 December 2026 |
 
 ### Frozen-set scope
 
@@ -287,9 +317,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through
 and ARTEX Lite. Attribution is [NOTICE.md](NOTICE.md). The short form:
 
 - Original ARTEX by [Autumn-27](https://github.com/Autumn-27). The maintained continuation is [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) at `613ae14b618dca409b1d84e781c285c8cedc5cb0`, AGPL-3.0.
-- Direct base: [ARTEX Lite](https://github.com/juhanimerilehto/agentic-cyber-framework-lite) at `9fa505ebf7fa0d1fac48fee86f555a2b76c9ec7d`, AGPL-3.0.
+- Direct base: [ARTEX Lite](https://github.com/juhanimerilehto/artex-lite) at `9fa505ebf7fa0d1fac48fee86f555a2b76c9ec7d`, AGPL-3.0.
 - Agent runtime: [Norma](https://github.com/BaaRai/Norma) `v0.4.13`, Apache-2.0, copyright 2026 Autumn-27.
 
-Nothing in this repository is tagged. Draft notes for a future v0.1.0 are in
-[RELEASE_NOTES.md](RELEASE_NOTES.md). The changelog is
+The first tagged release is v0.1.0 (beta); notes are in
+[RELEASE_NOTES.md](RELEASE_NOTES.md) and the full history in
 [CHANGELOG.md](CHANGELOG.md).
