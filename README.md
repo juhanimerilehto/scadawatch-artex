@@ -62,7 +62,7 @@ disruption, no brute force.
 ## Layout
 
 ```
-scadawatch/            vendored scadawatch 0.3.1, unmodified (see PROVENANCE.md)
+scadawatch/            vendored scadawatch 0.4.0, unmodified (see PROVENANCE.md)
 artex-lite-hornet/     vendored artex-lite-hornet v0.1.0 + the bridge's intel/authorization patch (see PROVENANCE.md)
 bridge/sw2artex.py     the converter
 bridge/test_sw2artex.py  unit tests (pytest)
@@ -128,7 +128,7 @@ make e2e           # bridge the fixture, then scope-check it with the real binar
 7. the engagement carries the `[intel]` pointer and the `[authorization]` attestation.
 
 Both vendored engines' own test suites also pass in this workspace:
-`cd scadawatch && ../.venv/bin/python -m pytest -q` (64 tests) and
+`cd scadawatch && ../.venv/bin/python -m pytest -q` (71 tests) and
 `cd artex-lite-hornet && go test ./...` (all packages, including the frozen
 engine run and the escape suite).
 
