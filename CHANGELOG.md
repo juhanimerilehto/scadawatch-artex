@@ -11,6 +11,9 @@ of this bridge. The two engines it integrates are versioned in their own trees
 
 ## [Unreleased]
 
+### Changed
+- Vendored scadawatch updated from 0.3.1 to 0.4.0 (decoy assessment, hosting labels). Bridge tests, scadawatch's 71 tests, the offline fixture and all e2e gates pass.
+
 ### Fixed
 - `PROVENANCE.md` and the README layout described both engines as private
   repositories; they are public. `PROVENANCE.md` now lists the local

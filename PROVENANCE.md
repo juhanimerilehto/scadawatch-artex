@@ -5,7 +5,7 @@ their `.git` directories removed. History lives upstream.
 
 | Component | Repository | Commit at vendoring | Licence |
 | --- | --- | --- | --- |
-| scadawatch 0.3.1 | github.com/juhanimerilehto/scadawatch | `38be794287afdb8cdff03c6ec428fc1cc91b97f7` | MIT |
+| scadawatch 0.4.0 | github.com/juhanimerilehto/scadawatch | `ea72c08f2797575f3adba03b4be0fc45240a2789` | MIT |
 | artex-lite-hornet v0.1.0 | github.com/juhanimerilehto/artex-lite-hornet | `9cb89e1` (v0.1.0 + docs) | AGPL-3.0 |
 
 Vendored 2026-12-06; the artex-lite-hornet documentation was refreshed to
@@ -14,13 +14,9 @@ Vendored 2026-12-06; the artex-lite-hornet documentation was refreshed to
 between the two pins change only `CHANGELOG.md`, `NOTICE.md`, `README.md` and
 `RELEASE_NOTES.md`.
 
-scadawatch upstream has since released 0.4.0 (decoy assessment, hosting
-labels). The vendored copy stays at 0.3.1 until the bridge and its fixture are
-re-validated against the 0.4.0 `map.json`.
-
 ## Local modifications
 
-`scadawatch/` is unmodified.
+`scadawatch/` is unmodified (refreshed to 0.4.0 on 2026-12-07).
 
 `artex-lite-hornet/` carries a patch, made for this bridge on 2026-12-06, that
 is not in upstream:
